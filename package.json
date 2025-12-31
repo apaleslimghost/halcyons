@@ -1,0 +1,23 @@
+{
+	"name": "halcyons",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc -b && vite build",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"preact": "^10.27.2",
+		"tweakpane": "^1.6.1",
+		"use-tweaks": "^0.3.1"
+	},
+	"devDependencies": {
+		"@preact/preset-vite": "^2.10.2",
+		"@tweakpane/core": "^2.0.5",
+		"@types/node": "^24.10.1",
+		"typescript": "~5.9.3",
+		"vite": "^7.2.4"
+	}
+}
