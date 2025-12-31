@@ -18,21 +18,27 @@ const euclid = (length: number, steps: number, variant: number) => {
 		const index = round(i * ideal);
 		out[index] = 1;
 	}
+
 	return out;
 };
 
 const App = () => {
-	const { length, steps, variant } = useTweaks({
+	const { length, steps, variant, rotate } = useTweaks({
 		...makeFolder("Euclid", {
 			length: { value: 16, min: 1, max: 64, step: 1 },
 			steps: { value: 7, min: 1, max: 64, step: 1 },
 			variant: { value: 0, min: 0, step: 1 },
+			rotate: { value: 0, min: 0, max: 64, step: 1 },
 		}),
 	});
 
 	return (
 		<main>
-			<div>{JSON.stringify(euclid(length, steps, variant))}</div>
+			<div>
+				{JSON.stringify(
+					t.RhythmPattern.rotate(euclid(length, steps, variant), rotate),
+				)}
+			</div>
 			<div>{JSON.stringify(t.RhythmPattern.euclid(length, steps))}</div>
 		</main>
 	);
