@@ -22,36 +22,62 @@ const euclid = (length: number, steps: number, variant: number) => {
 	return out;
 };
 
-const params = {
-	length: 16,
-	steps: 7,
-	variant: 0,
-	rotate: 0,
-};
-
-let currentStep = 0;
-let steps: (0 | 1)[] = [];
+const drums = [
+	{
+		name: "Kick",
+		player: new Tone.Player(
+			"https://cadence.id/banks/garden/bd/01.wav",
+		).toDestination(),
+		length: 16,
+		steps: 4,
+		variant: 0,
+		rotate: 0,
+		pattern: [0],
+		currentStep: 0,
+	},
+	{
+		name: "Clap",
+		player: new Tone.Player(
+			"https://cadence.id/banks/garden/cl/01.wav",
+		).toDestination(),
+		length: 16,
+		steps: 2,
+		variant: 0,
+		rotate: 8,
+		pattern: [0],
+		currentStep: 0,
+	},
+	{
+		name: "Closed hat",
+		player: new Tone.Player(
+			"https://cadence.id/banks/garden/hh/01.wav",
+		).toDestination(),
+		length: 16,
+		steps: 7,
+		variant: 0,
+		rotate: 8,
+		pattern: [0],
+		currentStep: 0,
+	},
+];
 
 const bar = new Tone.Loop(() => {
-	steps = RhythmPattern.rotate(
-		euclid(params.length, params.steps, params.variant),
-		params.rotate,
-	);
-
-	console.log(steps);
+	for (const drum of drums) {
+		drum.pattern = RhythmPattern.rotate(
+			euclid(drum.length, drum.steps, drum.variant),
+			drum.rotate,
+		);
+	}
 }, "1m");
 
-const kick = new Tone.Player(
-	"https://cadence.id/banks/garden/bd/01.wav",
-).toDestination();
-
 const loop = new Tone.Loop((time) => {
-	console.log(currentStep, steps[currentStep], time);
-	if (steps[currentStep]) {
-		kick.start(time);
-	}
+	for (const drum of drums) {
+		if (drum.pattern[drum.currentStep]) {
+			drum.player.start(time);
+		}
 
-	currentStep = (currentStep + 1) % steps.length;
+		drum.currentStep = (drum.currentStep + 1) % drum.pattern.length;
+	}
 }, "16n");
 
 const pane = new Pane({
@@ -67,7 +93,13 @@ pane.addButton({ title: "⏯️ Start audio" }).on("click", async () => {
 	}
 });
 
-pane.addBinding(params, "length", { min: 1, max: 64, step: 1 });
-pane.addBinding(params, "steps", { min: 1, max: 64, step: 1 });
-pane.addBinding(params, "variant", { min: 0, max: 1024, step: 1 });
-pane.addBinding(params, "rotate", { min: 0, max: 64, step: 1 });
+for (const drum of drums) {
+	const folder = pane.addFolder({
+		title: drum.name,
+	});
+
+	folder.addBinding(drum, "length", { min: 1, max: 64, step: 1 });
+	folder.addBinding(drum, "steps", { min: 1, max: 64, step: 1 });
+	folder.addBinding(drum, "variant", { min: 0, max: 1024, step: 1 });
+	folder.addBinding(drum, "rotate", { min: 0, max: 64, step: 1 });
+}
