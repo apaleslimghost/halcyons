@@ -2,6 +2,23 @@ import { Pane } from "tweakpane";
 import { RhythmPattern } from "tonal";
 import * as Tone from "tone";
 
+const container = document.getElementById("app")!;
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
+
+if (!ctx) {
+	throw new Error("no");
+}
+
+canvas.width = window.innerWidth * window.devicePixelRatio;
+canvas.height = window.innerHeight * window.devicePixelRatio;
+canvas.style.width = "100vw";
+canvas.style.height = "100vh";
+canvas.style.display = "block";
+ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+container.append(canvas);
+
 const euclid = (length: number, steps: number, variant: number) => {
 	const ideal = length / steps;
 	steps = Math.min(length, steps);
@@ -43,7 +60,7 @@ const drums = [
 		length: 16,
 		steps: 2,
 		variant: 0,
-		rotate: 8,
+		rotate: 4,
 		pattern: [0],
 		currentStep: 0,
 	},
@@ -55,23 +72,43 @@ const drums = [
 		length: 16,
 		steps: 7,
 		variant: 0,
-		rotate: 8,
+		rotate: 0,
+		pattern: [0],
+		currentStep: 0,
+	},
+	{
+		name: "Open hat",
+		player: new Tone.Player(
+			"https://cadence.id/banks/garden/oh/01.wav",
+		).toDestination(),
+		length: 16,
+		steps: 5,
+		variant: 0,
+		rotate: 4,
 		pattern: [0],
 		currentStep: 0,
 	},
 ];
 
-const bar = new Tone.Loop(() => {
+const createLoops = () => {
 	for (const drum of drums) {
 		drum.pattern = RhythmPattern.rotate(
 			euclid(drum.length, drum.steps, drum.variant),
 			drum.rotate,
 		);
 	}
-}, "1m");
+};
+
+createLoops();
+draw(ctx);
+
+const bar = new Tone.Loop(createLoops, "1m");
 
 const loop = new Tone.Loop((time) => {
 	for (const drum of drums) {
+		draw(ctx);
+		console.log(drum.name, drum.currentStep);
+
 		if (drum.pattern[drum.currentStep]) {
 			drum.player.start(time);
 		}
@@ -80,9 +117,43 @@ const loop = new Tone.Loop((time) => {
 	}
 }, "16n");
 
-const pane = new Pane({
-	container: document.getElementById("app")!,
-});
+function draw(ctx: CanvasRenderingContext2D) {
+	ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+	for (const drum of drums.keys()) {
+		drawPattern(ctx, drum);
+	}
+}
+
+function drawPattern(ctx: CanvasRenderingContext2D, pattern: number) {
+	const x = 16 + drums[pattern].currentStep * 20;
+	const y = 16 + pattern * 20;
+
+	for (const [beat, active] of drums[pattern].pattern.entries()) {
+		drawBeat(ctx, pattern, beat, active);
+	}
+
+	ctx.fillStyle = drums[pattern].pattern[drums[pattern].currentStep]
+		? "white"
+		: "black";
+	ctx.beginPath();
+	ctx.ellipse(x, y, 6, 6, 0, 0, 2 * Math.PI);
+	ctx.fill();
+}
+
+function drawBeat(
+	ctx: CanvasRenderingContext2D,
+	pattern: number,
+	beat: number,
+	active: number,
+) {
+	const x = 8 + beat * 20;
+	const y = 8 + pattern * 20;
+	ctx.fillStyle = "black";
+	ctx.strokeStyle = "black";
+	ctx[active ? "fillRect" : "strokeRect"](x, y, 16, 16);
+}
+
+const pane = new Pane();
 
 pane.addButton({ title: "⏯️ Start audio" }).on("click", async () => {
 	if (Tone.getTransport().state !== "started") {
