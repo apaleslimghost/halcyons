@@ -100,14 +100,17 @@ const createLoops = () => {
 };
 
 createLoops();
-draw(ctx);
+for (const pattern of drums.keys()) {
+	drawPattern(ctx, pattern);
+}
 
 const bar = new Tone.Loop(createLoops, "1m");
 
 const loop = new Tone.Loop((time) => {
-	for (const drum of drums) {
-		draw(ctx);
-		console.log(drum.name, drum.currentStep);
+	ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+
+	for (const [pattern, drum] of drums.entries()) {
+		drawPattern(ctx, pattern);
 
 		if (drum.pattern[drum.currentStep]) {
 			drum.player.start(time);
@@ -116,13 +119,6 @@ const loop = new Tone.Loop((time) => {
 		drum.currentStep = (drum.currentStep + 1) % drum.pattern.length;
 	}
 }, "16n");
-
-function draw(ctx: CanvasRenderingContext2D) {
-	ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-	for (const drum of drums.keys()) {
-		drawPattern(ctx, drum);
-	}
-}
 
 function drawPattern(ctx: CanvasRenderingContext2D, pattern: number) {
 	const x = 16 + drums[pattern].currentStep * 20;
